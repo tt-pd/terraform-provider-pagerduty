@@ -60,6 +60,29 @@ Please see https://www.terraform.io/docs/providers/pagerduty/index.html
 for more information on providing credentials for this provider.
 `
 
+func newPagerDutyHTTPClient(insecure bool) *http.Client {
+	transport := http.DefaultTransport
+	if defaultTransport, ok := http.DefaultTransport.(*http.Transport); ok {
+		transport = defaultTransport.Clone()
+	}
+
+	if insecure {
+		if configurableTransport, ok := transport.(*http.Transport); ok {
+			if configurableTransport.TLSClientConfig == nil {
+				configurableTransport.TLSClientConfig = &tls.Config{}
+			} else {
+				configurableTransport.TLSClientConfig = configurableTransport.TLSClientConfig.Clone()
+			}
+			configurableTransport.TLSClientConfig.InsecureSkipVerify = true //nolint:gosec // Explicit provider option.
+		}
+	}
+
+	return &http.Client{
+		Timeout:   30 * time.Second,
+		Transport: logging.NewTransport("PagerDuty", transport),
+	}
+}
+
 // Client returns a PagerDuty client, initializing when necessary.
 func (c *Config) Client() (*pagerduty.Client, error) {
 	c.mu.Lock()
@@ -72,18 +95,10 @@ func (c *Config) Client() (*pagerduty.Client, error) {
 
 	// Validate that the PagerDuty token is set
 	if c.Token == "" && c.APITokenType != nil && *c.APITokenType == pagerduty.AuthTokenTypeAPIToken {
-		return nil, fmt.Errorf(invalidCreds)
+		return nil, fmt.Errorf("%s", invalidCreds)
 	}
 
-	var httpClient *http.Client
-	httpClient = http.DefaultClient
-	httpClient.Timeout = 30 * time.Second
-
-	transport := http.DefaultTransport.(*http.Transport).Clone()
-	if c.InsecureTls {
-		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
-	}
-	httpClient.Transport = logging.NewTransport("PagerDuty", transport)
+	httpClient := newPagerDutyHTTPClient(c.InsecureTls)
 
 	apiUrl := c.ApiUrl
 	if c.ApiUrlOverride != "" {
@@ -149,18 +164,10 @@ func (c *Config) SlackClient() (*pagerduty.Client, error) {
 
 	// Validate that the user level PagerDuty token is set
 	if c.UserToken == "" {
-		return nil, fmt.Errorf(invalidCreds)
+		return nil, fmt.Errorf("%s", invalidCreds)
 	}
 
-	var httpClient *http.Client
-	httpClient = http.DefaultClient
-	httpClient.Timeout = 30 * time.Second
-
-	transport := http.DefaultTransport.(*http.Transport).Clone()
-	if c.InsecureTls {
-		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
-	}
-	httpClient.Transport = logging.NewTransport("PagerDuty", transport)
+	httpClient := newPagerDutyHTTPClient(c.InsecureTls)
 
 	config := &pagerduty.Config{
 		BaseURL:    c.AppUrl,

@@ -459,8 +459,7 @@ func (r *resourceEnablement) ImportState(ctx context.Context, req resource.Impor
 
 	// Get the actual enabled state from the API
 	var enabledState bool
-	var err error
-	err = retry.RetryContext(ctx, 2*time.Minute, func() *retry.RetryError {
+	err := retry.RetryContext(ctx, 2*time.Minute, func() *retry.RetryError {
 		var enablements []pagerduty.Enablement
 		var err error
 

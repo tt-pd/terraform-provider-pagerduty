@@ -850,14 +850,14 @@ func testAccCheckPagerDutyEventOrchestrationRouterPathRouteToMatch(router, servi
 			return fmt.Errorf("Not found: %s", router)
 		}
 
-		var rRouteToId = ""
+		var rRouteToId string
 		if catchAll == true {
 			rRouteToId = r.Primary.Attributes["catch_all.0.actions.0.route_to"]
 		} else {
 			rRouteToId = r.Primary.Attributes["set.0.rule.0.actions.0.route_to"]
 		}
 
-		var sId = ""
+		var sId string
 		if service == "unrouted" {
 			sId = "unrouted"
 		} else {

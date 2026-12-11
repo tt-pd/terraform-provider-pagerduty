@@ -1,54 +1,78 @@
-TEST?=$$(go list ./... |grep -v 'vendor')
-GOFMT_FILES?=$$(find . -name '*.go' |grep -v vendor)
-PKG_NAME=pagerduty
+SHELL := /usr/bin/env bash
+.SHELLFLAGS := -euo pipefail -c
+
+GO ?= go
+GOFMT_FILES := $(shell find . -path ./vendor -prune -o -name '*.go' -print)
+TESTARGS ?=
+
+GOLANGCI_LINT_VERSION := v2.15.0
+ERRCHECK_VERSION := v1.30.0
+
+export GOFLAGS ?= -mod=vendor
 
 default: build
 
-build: fmtcheck
-	go install -tags timetzdata
+build:
+	$(GO) build -trimpath -tags timetzdata ./...
 
-test: fmtcheck
-	go test -i $(TEST) || exit 1
-	echo $(TEST) | \
-		xargs -t -n4 go test $(TESTARGS) -timeout=30s -parallel=4
-
-testacc: fmtcheck
-	TF_ACC=1 go test $(TEST) -v $(TESTARGS) -timeout 120m
-
-vet:
-	@echo "go vet ."
-	@go vet $$(go list ./... | grep -v vendor/) ; if [ $$? -eq 1 ]; then \
-		echo ""; \
-		echo "Vet found suspicious constructs. Please check the reported constructs"; \
-		echo "and fix them if necessary before submitting the code for review."; \
-		exit 1; \
-	fi
+check: fmtcheck vet lint errcheck unit race vendor docs mux build
 
 fmt:
 	gofmt -w $(GOFMT_FILES)
 
 fmtcheck:
-	@sh -c "'$(CURDIR)/scripts/gofmtcheck.sh'"
+	@scripts/gofmtcheck.sh
+
+vet:
+	$(GO) vet ./...
+
+lint:
+	GOFLAGS= $(GO) run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run --timeout=5m
 
 errcheck:
-	@sh -c "'$(CURDIR)/scripts/errcheck.sh'"
+	@ERRCHECK_VERSION=$(ERRCHECK_VERSION) scripts/errcheck.sh
 
+unit: fmtcheck
+	$(GO) test -count=1 -timeout=10m -parallel=4 ./... $(TESTARGS)
 
-test-compile:
-	@if [ "$(TEST)" = "./..." ]; then \
-		echo "ERROR: Set TEST to a specific package. For example,"; \
-		echo "  make test-compile TEST=./$(PKG_NAME)"; \
+test: unit
+
+race: fmtcheck
+	$(GO) test -race -count=1 -timeout=15m -parallel=4 ./... $(TESTARGS)
+
+testacc: fmtcheck
+	@if [[ -z "$${PAGERDUTY_TOKEN:-}" || -z "$${PAGERDUTY_USER_TOKEN:-}" ]]; then \
+		echo "PAGERDUTY_TOKEN and PAGERDUTY_USER_TOKEN must be set for acceptance tests."; \
 		exit 1; \
 	fi
-	go test -c $(TEST) $(TESTARGS)
+	TF_ACC=1 $(GO) test -count=1 ./... -v $(TESTARGS) -timeout=120m
+
+vendor:
+	@$(GO) mod verify
+	@$(GO) list -mod=vendor ./... > /dev/null
+	@echo "Module and vendor metadata are consistent."
+
+docs:
+	$(GO) run ./scripts/docscheck
+
+mux:
+	$(GO) test -count=1 . -run '^TestMuxServer$$'
+
+test-compile:
+	@if [[ -z "$(TEST)" ]]; then \
+		echo "Set TEST to a package. For example: make test-compile TEST=./pagerduty"; \
+		exit 1; \
+	fi
+	$(GO) test -c $(TEST) $(TESTARGS)
 
 update-go-pagerduty:
-	go get github.com/heimweh/go-pagerduty/pagerduty && go mod tidy && go mod vendor
+	$(GO) get github.com/heimweh/go-pagerduty/pagerduty
+	$(GO) mod tidy
+	$(GO) mod vendor
 
-# Run test sweepers to clean up resources created during acceptance tests
+# Run test sweepers to clean up resources created during acceptance tests.
 # Usage: make sweep SWEEP_RESOURCE=pagerduty_service_custom_field
 sweep:
-	SWEEP=1 go test ./pagerdutyplugin -v -sweep=$(SWEEP_RESOURCE)
+	SWEEP=1 $(GO) test ./pagerdutyplugin -v -sweep=$(SWEEP_RESOURCE)
 
-.PHONY: build test testacc vet fmt fmtcheck errcheck test-compile website website-test sweep
-
+.PHONY: default build check fmt fmtcheck vet lint errcheck unit test race testacc vendor docs mux test-compile update-go-pagerduty sweep

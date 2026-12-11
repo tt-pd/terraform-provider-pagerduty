@@ -216,7 +216,9 @@ func resourcePagerDutyEventOrchestrationPathGlobalRead(ctx context.Context, d *s
 			time.Sleep(2 * time.Second)
 			return retry.RetryableError(err)
 		} else if path != nil {
-			setEventOrchestrationPathGlobalProps(d, path)
+			if err := setEventOrchestrationPathGlobalProps(d, path); err != nil {
+				return retry.NonRetryableError(err)
+			}
 		}
 		return nil
 	})
@@ -274,7 +276,9 @@ func resourcePagerDutyEventOrchestrationPathGlobalUpdate(ctx context.Context, d 
 		return diag.FromErr(retryErr)
 	}
 
-	setEventOrchestrationPathGlobalProps(d, globalPath)
+	if err := setEventOrchestrationPathGlobalProps(d, globalPath); err != nil {
+		return diag.FromErr(err)
+	}
 
 	return convertEventOrchestrationPathWarningsToDiagnostics(warnings, diags)
 }
@@ -348,7 +352,7 @@ func expandGlobalPathSets(v interface{}) []*pagerduty.EventOrchestrationPathSet 
 
 		orchPathSet := &pagerduty.EventOrchestrationPathSet{
 			ID:    s["id"].(string),
-			Rules: expandGlobalPathRules(s["rule"].(interface{})),
+			Rules: expandGlobalPathRules(s["rule"]),
 		}
 
 		sets = append(sets, orchPathSet)

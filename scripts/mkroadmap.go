@@ -81,20 +81,23 @@ func main() {
 		if err != nil {
 			panic(err)
 		}
-		defer f.Close()
+		defer func() {
+			_ = f.Close()
+		}()
 		fOutput = f
 	}
 
 	var r io.ReadCloser
-	if flagInFilename == "" {
+	switch flagInFilename {
+	case "":
 		res, err := http.Get(apiReferenceURL)
 		if err != nil {
 			panic(err)
 		}
 		r = res.Body
-	} else if flagInFilename == "-" {
+	case "-":
 		r = os.Stdin
-	} else {
+	default:
 		f, err := os.Open(flagInFilename)
 		if err != nil {
 			panic(err)
@@ -161,7 +164,7 @@ func GenerateOut(fOutput *os.File, db endpointsByTag) {
 	sort.Strings(tagKeys)
 
 	if flagHeaderWrite {
-		fmt.Fprint(fOutput, `---
+		_, _ = fmt.Fprint(fOutput, `---
 page_title: "PagerDuty API Support Status"
 ---
 
@@ -194,7 +197,7 @@ Features marked with a “prohibited 🚫” emoji are not relevant for this pro
 	}
 
 	for _, tag := range tagKeys {
-		fmt.Fprintln(fOutput, "\n-", tag)
+		_, _ = fmt.Fprintln(fOutput, "\n-", tag)
 		endp := db[tag]
 
 		paths := make([]string, len(endp))
@@ -219,12 +222,12 @@ Features marked with a “prohibited 🚫” emoji are not relevant for this pro
 
 			for _, key := range optKeys {
 				method := key
-				fmt.Fprintf(fOutput, "    - [ ]")
-				fmt.Fprintf(
+				_, _ = fmt.Fprintf(fOutput, "    - [ ]")
+				_, _ = fmt.Fprintf(
 					fOutput, ` <span style="%s">%s</span>`,
 					styleFn(method), strings.ToUpper(method),
 				)
-				fmt.Fprintf(fOutput, ` <span style="font-size:.9em">%s</span>`+"\n", path)
+				_, _ = fmt.Fprintf(fOutput, ` <span style="font-size:.9em">%s</span>`+"\n", path)
 			}
 		}
 	}

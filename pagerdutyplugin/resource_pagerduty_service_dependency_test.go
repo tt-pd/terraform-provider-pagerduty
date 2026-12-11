@@ -882,7 +882,7 @@ func TestAccPagerDutyServiceDependency_EnhancedErrorMessages(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccCheckPagerDutyServiceDependencyInvalidServiceConfig(username, email, escalationPolicy),
-				ExpectError: regexp.MustCompile("This error persisted after retries, indicating either:|Supporting service \\(ID: PXXXXXXX\\) doesn't exist|Dependent service \\(ID: PXXXXXXX\\) doesn't exist"),
+				ExpectError: regexp.MustCompile(`This error persisted after retries, indicating either:|Supporting service \(ID: PXXXXXXX\) doesn't exist|Dependent service \(ID: PXXXXXXX\) doesn't exist`),
 			},
 		},
 	})

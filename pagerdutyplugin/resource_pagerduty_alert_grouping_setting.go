@@ -361,9 +361,7 @@ func (r *resourceAlertGroupingSetting) validateServicesReuse(ctx context.Context
 
 	var reused []pagerduty.AlertGroupingSetting
 	if plan.ID == "" {
-		for _, a := range list.AlertGroupingSettings {
-			reused = append(reused, a)
-		}
+		reused = append(reused, list.AlertGroupingSettings...)
 	} else {
 		for _, a := range list.AlertGroupingSettings {
 			if a.ID != plan.ID {

@@ -175,7 +175,9 @@ func fetchPagerDutyEventOrchestrationCacheVariable(ctx context.Context, d *schem
 	} else if cacheVariable != nil {
 		d.SetId(id)
 		d.Set(getIdentifier(cacheVariableType), oid)
-		setEventOrchestrationCacheVariableProps(d, cacheVariable)
+		if err := setEventOrchestrationCacheVariableProps(d, cacheVariable); err != nil {
+			return nil, err
+		}
 		return cacheVariable, nil
 	}
 
@@ -370,7 +372,9 @@ func resourceEventOrchestrationCacheVariableUpdate(ctx context.Context, d *schem
 			return retry.RetryableError(err)
 		} else if cacheVariable != nil {
 			d.SetId(cacheVariable.ID)
-			setEventOrchestrationCacheVariableProps(d, cacheVariable)
+			if err := setEventOrchestrationCacheVariableProps(d, cacheVariable); err != nil {
+				return retry.NonRetryableError(err)
+			}
 		}
 		return nil
 	})
@@ -470,7 +474,9 @@ func getEventOrchestrationCacheVariableById(ctx context.Context, d *schema.Resou
 			return retry.RetryableError(err)
 		} else if cacheVariable != nil {
 			d.SetId(cacheVariable.ID)
-			setEventOrchestrationCacheVariableProps(d, cacheVariable)
+			if err := setEventOrchestrationCacheVariableProps(d, cacheVariable); err != nil {
+				return retry.NonRetryableError(err)
+			}
 		}
 		return nil
 	})
@@ -530,7 +536,9 @@ func getEventOrchestrationCacheVariableByName(ctx context.Context, d *schema.Res
 
 		found := matches[0]
 		d.SetId(found.ID)
-		setEventOrchestrationCacheVariableProps(d, found)
+		if err := setEventOrchestrationCacheVariableProps(d, found); err != nil {
+			return retry.NonRetryableError(err)
+		}
 
 		return nil
 	})

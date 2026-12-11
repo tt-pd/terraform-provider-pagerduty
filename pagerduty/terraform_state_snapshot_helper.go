@@ -50,7 +50,11 @@ func getTFStateSnapshot() (*tfStateSnapshot, error) {
 	ctx := context.Background()
 
 	installer := install.NewInstaller()
-	defer installer.Remove(ctx)
+	defer func() {
+		if err := installer.Remove(ctx); err != nil {
+			log.Printf("[WARN] Failed to remove the Terraform installer: %v", err)
+		}
+	}()
 
 	tfVersionConstrain := ">= 1.1.0"
 	log.Printf("[pagerduty] Ensuring terraform %q is installed...", tfVersionConstrain)

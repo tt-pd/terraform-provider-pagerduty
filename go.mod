@@ -2,6 +2,8 @@ module github.com/PagerDuty/terraform-provider-pagerduty
 
 go 1.25.0
 
+toolchain go1.25.14
+
 require (
 	github.com/PagerDuty/go-pagerduty v1.8.1-0.20260324212034-e4de2e38c6fa
 	github.com/hashicorp/go-cty v1.4.1-0.20200414143053-d3edf31b6320

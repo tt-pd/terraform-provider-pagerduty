@@ -124,9 +124,9 @@ data "pagerduty_event_orchestrations" "not_found" {
 }
 
 func testAccDataSourcePagerDutyEventOrchestrationsInvalidRegexConfig() string {
-	return fmt.Sprintf(`
+	return `
 data "pagerduty_event_orchestrations" "invalid_regex" {
   name_filter = ")"
 }
-`)
+`
 }

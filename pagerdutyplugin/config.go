@@ -66,6 +66,29 @@ Please see https://www.terraform.io/docs/providers/pagerduty/index.html
 for more information on providing credentials for this provider.
 `
 
+func newPagerDutyHTTPClient(insecure bool) *http.Client {
+	transport := http.DefaultTransport
+	if defaultTransport, ok := http.DefaultTransport.(*http.Transport); ok {
+		transport = defaultTransport.Clone()
+	}
+
+	if insecure {
+		if configurableTransport, ok := transport.(*http.Transport); ok {
+			if configurableTransport.TLSClientConfig == nil {
+				configurableTransport.TLSClientConfig = &tls.Config{}
+			} else {
+				configurableTransport.TLSClientConfig = configurableTransport.TLSClientConfig.Clone()
+			}
+			configurableTransport.TLSClientConfig.InsecureSkipVerify = true //nolint:gosec // Explicit provider option.
+		}
+	}
+
+	return &http.Client{
+		Timeout:   30 * time.Second,
+		Transport: logging.NewTransport("PagerDuty", transport),
+	}
+}
+
 // Client returns a PagerDuty client, initializing when necessary.
 func (c *Config) Client(ctx context.Context) (*pagerduty.Client, error) {
 	c.mu.Lock()
@@ -76,14 +99,7 @@ func (c *Config) Client(ctx context.Context) (*pagerduty.Client, error) {
 		return c.client, nil
 	}
 
-	httpClient := http.DefaultClient
-	httpClient.Timeout = 30 * time.Second
-
-	transport := http.DefaultTransport.(*http.Transport).Clone()
-	if c.InsecureTls {
-		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
-	}
-	httpClient.Transport = logging.NewTransport("PagerDuty", transport)
+	httpClient := newPagerDutyHTTPClient(c.InsecureTls)
 
 	apiURL := c.APIURL
 	if c.APIURLOverride != "" {
@@ -122,7 +138,7 @@ func (c *Config) Client(ctx context.Context) (*pagerduty.Client, error) {
 
 	// Validate that the PagerDuty token is set
 	if c.Token == "" && c.AppOauthScopedToken == nil {
-		return nil, fmt.Errorf(invalidCreds)
+		return nil, fmt.Errorf("%s", invalidCreds)
 	}
 	client := pagerduty.NewClient(c.Token, clientOpts...)
 
@@ -162,7 +178,9 @@ func getTokenFilepath() string {
 	if err == nil {
 		dir = filepath.Join(dir, ".pagerduty")
 		if _, err := os.Stat(dir); os.IsNotExist(err) {
-			os.Mkdir(dir, os.ModeDir|0o755)
+			if err := os.Mkdir(dir, os.ModeDir|0o755); err != nil {
+				log.Printf("[WARN] Failed to create PagerDuty config directory %s: %v", dir, err)
+			}
 		}
 	} else {
 		dir = ""

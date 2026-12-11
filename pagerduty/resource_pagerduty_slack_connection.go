@@ -107,7 +107,7 @@ func buildSlackConnectionStruct(d *schema.ResourceData) (*pagerduty.SlackConnect
 		ChannelName:      d.Get("channel_name").(string),
 		WorkspaceID:      d.Get("workspace_id").(string),
 		NotificationType: d.Get("notification_type").(string),
-		Config:           expandConnectionConfig(d.Get("config").(interface{})),
+		Config:           expandConnectionConfig(d.Get("config")),
 	}
 	return &slackConn, nil
 }
@@ -218,9 +218,7 @@ func resourcePagerDutySlackConnectionDelete(d *schema.ResourceData, meta interfa
 func expandConnectionConfig(v interface{}) pagerduty.ConnectionConfig {
 	c := v.([]interface{})[0].(map[string]interface{})
 
-	var config pagerduty.ConnectionConfig
-
-	config = pagerduty.ConnectionConfig{
+	config := pagerduty.ConnectionConfig{
 		Events:     expandConfigList(c["events"].(*schema.Set).List()),
 		Priorities: expandStarWildcardConfig(expandConfigList(c["priorities"].([]interface{}))),
 		Urgency:    nil,

@@ -684,7 +684,7 @@ func expandAlertGroupingParameters(v interface{}) *pagerduty.AlertGroupingParame
 
 func expandAutoPauseNotificationsParameters(v interface{}) *pagerduty.AutoPauseNotificationsParameters {
 	autoPauseNotificationsParameters := &pagerduty.AutoPauseNotificationsParameters{}
-	riur := make(map[string]interface{})
+	var riur map[string]interface{}
 
 	data, ok := v.([]interface{})
 	if ok && len(data) > 0 && !isNilFunc(data[0]) {
@@ -786,7 +786,7 @@ func flattenAutoPauseNotificationsParameters(v *pagerduty.AutoPauseNotifications
 
 func expandIncidentUrgencyRule(v interface{}) *pagerduty.IncidentUrgencyRule {
 	incidentUrgencyRule := &pagerduty.IncidentUrgencyRule{}
-	riur := make(map[string]interface{})
+	var riur map[string]interface{}
 
 	data, ok := v.([]interface{})
 	if ok && len(data) > 0 && !isNilFunc(data[0]) {
@@ -835,7 +835,7 @@ func flattenIncidentUrgencyRule(v *pagerduty.IncidentUrgencyRule) []interface{} 
 
 func expandIncidentUrgencyType(v interface{}) *pagerduty.IncidentUrgencyType {
 	incidentUrgencyType := &pagerduty.IncidentUrgencyType{}
-	riut := make(map[string]interface{})
+	var riut map[string]interface{}
 
 	data, ok := v.([]interface{})
 	if ok && len(data) > 0 && !isNilFunc(data[0]) {
@@ -866,7 +866,7 @@ func flattenIncidentUrgencyType(v *pagerduty.IncidentUrgencyType) []interface{} 
 func expandSupportHours(v interface{}) *pagerduty.SupportHours {
 	supportHours := &pagerduty.SupportHours{}
 
-	rsh := make(map[string]interface{})
+	var rsh map[string]interface{}
 
 	data, ok := v.([]interface{})
 	if ok && len(data) > 0 && !isNilFunc(data[0]) {
@@ -964,7 +964,7 @@ func flattenScheduledActions(v []*pagerduty.ScheduledAction) []interface{} {
 }
 
 func expandScheduledActionAt(v interface{}) *pagerduty.At {
-	rat := make(map[string]interface{})
+	var rat map[string]interface{}
 
 	data, ok := v.([]interface{})
 	if ok && len(data) > 0 && !isNilFunc(data[0]) {

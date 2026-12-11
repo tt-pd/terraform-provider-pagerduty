@@ -331,12 +331,3 @@ func resourcePagerDutyUserDelete(d *schema.ResourceData, meta interface{}) error
 	time.Sleep(time.Second)
 	return nil
 }
-
-func expandLicenseReference(v interface{}) (*pagerduty.LicenseReference, error) {
-	license := &pagerduty.LicenseReference{
-		ID:   v.(string),
-		Type: "license_reference",
-	}
-
-	return license, nil
-}

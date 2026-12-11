@@ -275,7 +275,10 @@ func (r *resourceIncidentTypeCustomField) Update(ctx context.Context, req resour
 	var defaultValue interface{}
 	if !model.DefaultValue.IsNull() && !model.DefaultValue.IsUnknown() {
 		v := model.DefaultValue.ValueString()
-		json.Unmarshal([]byte(v), &defaultValue)
+		if err := json.Unmarshal([]byte(v), &defaultValue); err != nil {
+			resp.Diagnostics.AddError("Invalid default value", err.Error())
+			return
+		}
 	}
 
 	plan := pagerduty.UpdateIncidentTypeFieldOptions{

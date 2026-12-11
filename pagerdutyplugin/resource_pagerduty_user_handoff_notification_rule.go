@@ -365,6 +365,9 @@ func flattenUserHandoffNotificationRule(userID string, src *pagerduty.OncallHand
 			"id":   types.StringValue(src.ContactMethod.ID),
 			"type": types.StringValue(src.ContactMethod.Type),
 		})
+		if diags.Append(d...); diags.HasError() {
+			return model, diags
+		}
 
 		contactMethodList, d := types.ListValue(resourceContactMethodObjectType, []attr.Value{contactMethodRef})
 		if diags.Append(d...); diags.HasError() {

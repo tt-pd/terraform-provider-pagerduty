@@ -242,7 +242,7 @@ func customizeIncidentWorkflowDiff() schema.CustomizeDiffFunc {
 	excludeInput := func(inputs []interface{}, inputName string) []interface{} {
 		result := make([]interface{}, 0)
 		for _, input := range inputs {
-			if !(input.(map[string]interface{})["name"] == inputName) {
+			if input.(map[string]interface{})["name"] != inputName {
 				result = append(result, input)
 			}
 		}
@@ -582,7 +582,7 @@ func flattenIncidentWorkflowStepInlineStepsInputSteps(
 		}
 
 		m["input"] = flattenIncidentWorkflowStepInput(v.Configuration.Inputs, inputNames, isImport)
-		if v.Configuration.InlineStepsInputs != nil && len(v.Configuration.InlineStepsInputs) > 0 {
+		if len(v.Configuration.InlineStepsInputs) > 0 {
 			// We should prefer to not set inline_steps_input if the array is empty. This doubles as a schema edge guard
 			// and prevents an invalid set if we try to set inline_steps_input to an empty array where the schema
 			// disallows setting any value whatsoever.

@@ -71,7 +71,7 @@ func dataSourcePagerDutyTeamsRead(d *schema.ResourceData, meta interface{}) erro
 
 	for more {
 		log.Printf("[DEBUG] Getting PagerDuty teams at offset %d", offset)
-		retry.Retry(5*time.Minute, func() *retry.RetryError {
+		if err := retry.Retry(5*time.Minute, func() *retry.RetryError {
 			resp, _, err := client.Teams.List(o)
 			if err != nil {
 				if isErrCode(err, http.StatusBadRequest) {
@@ -90,7 +90,9 @@ func dataSourcePagerDutyTeamsRead(d *schema.ResourceData, meta interface{}) erro
 			o.Offset = offset
 
 			return nil
-		})
+		}); err != nil {
+			return err
+		}
 	}
 
 	var teams []map[string]interface{}

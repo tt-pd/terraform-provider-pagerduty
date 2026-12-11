@@ -81,7 +81,9 @@ func fetchPagerDutyEventOrchestrationIntegration(ctx context.Context, d *schema.
 		} else {
 			d.SetId(id)
 			d.Set("event_orchestration", oid)
-			setEventOrchestrationIntegrationProps(d, integration)
+			if err := setEventOrchestrationIntegrationProps(d, integration); err != nil {
+				return nil, err
+			}
 			return integration, nil
 		}
 	}

@@ -2,6 +2,7 @@ package pagerduty
 
 import (
 	"context"
+	"net/http"
 	"testing"
 )
 
@@ -77,5 +78,26 @@ func TestConfigInsecureTls(t *testing.T) {
 
 	if _, err := config.Client(context.Background()); err != nil {
 		t.Fatalf("error: expected the client to not fail: %v", err)
+	}
+}
+
+func TestConfigDoesNotMutateDefaultHTTPClient(t *testing.T) {
+	originalTransport := http.DefaultClient.Transport
+	originalTimeout := http.DefaultClient.Timeout
+
+	config := &Config{
+		Token:               "foo",
+		InsecureTls:         true,
+		SkipCredsValidation: true,
+	}
+
+	if _, err := config.Client(context.Background()); err != nil {
+		t.Fatalf("error: expected the client to not fail: %v", err)
+	}
+	if http.DefaultClient.Transport != originalTransport {
+		t.Fatal("http.DefaultClient.Transport was mutated")
+	}
+	if http.DefaultClient.Timeout != originalTimeout {
+		t.Fatal("http.DefaultClient.Timeout was mutated")
 	}
 }

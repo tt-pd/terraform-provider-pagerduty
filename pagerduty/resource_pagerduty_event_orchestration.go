@@ -125,9 +125,7 @@ func resourcePagerDutyEventOrchestrationCreate(d *schema.ResourceData, meta inte
 		return retryErr
 	}
 
-	setEventOrchestrationProps(d, orchestration)
-
-	return nil
+	return setEventOrchestrationProps(d, orchestration)
 }
 
 func resourcePagerDutyEventOrchestrationRead(d *schema.ResourceData, meta interface{}) error {
@@ -152,7 +150,9 @@ func resourcePagerDutyEventOrchestrationRead(d *schema.ResourceData, meta interf
 			return nil
 		}
 
-		setEventOrchestrationProps(d, orch)
+		if err := setEventOrchestrationProps(d, orch); err != nil {
+			return retry.NonRetryableError(err)
+		}
 
 		return nil
 	})
@@ -200,14 +200,6 @@ func resourcePagerDutyEventOrchestrationDelete(d *schema.ResourceData, meta inte
 	d.SetId("")
 
 	return nil
-}
-
-func flattenEventOrchestrationTeam(v *pagerduty.EventOrchestrationObject) []interface{} {
-	team := map[string]interface{}{
-		"id": v.ID,
-	}
-
-	return []interface{}{team}
 }
 
 func flattenEventOrchestrationIntegrations(eoi []*pagerduty.EventOrchestrationIntegration) []interface{} {

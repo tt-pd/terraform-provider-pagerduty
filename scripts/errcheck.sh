@@ -1,24 +1,14 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# Check gofmt
-echo "==> Checking for unchecked errors..."
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-if ! which errcheck > /dev/null; then
-    echo "==> Installing errcheck..."
-    go get -u github.com/kisielk/errcheck
-fi
+ERRCHECK_VERSION="${ERRCHECK_VERSION:-v1.30.0}"
 
-err_files=$(errcheck -ignoretests \
-                     -ignore 'github.com/hashicorp/terraform/helper/schema:Set' \
-                     -ignore 'bytes:.*' \
-                     -ignore 'io:Close|Write' \
-                     $(go list ./...| grep -v /vendor/))
-
-if [[ -n ${err_files} ]]; then
-    echo 'Unchecked errors found in the following places:'
-    echo "${err_files}"
-    echo "Please handle returned errors. You can check directly with \`make errcheck\`"
-    exit 1
-fi
-
-exit 0
+echo "==> Checking for unchecked errors with errcheck ${ERRCHECK_VERSION}..."
+GOFLAGS= go run "github.com/kisielk/errcheck@${ERRCHECK_VERSION}" \
+    -ignoretests \
+    -ignore 'github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema:Set' \
+    -ignore 'bytes:.*' \
+    -ignore 'io:Close|Write' \
+    ./...

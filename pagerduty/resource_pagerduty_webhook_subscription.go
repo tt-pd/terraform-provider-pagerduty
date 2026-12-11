@@ -63,10 +63,7 @@ func resourcePagerDutyWebhookSubscription() *schema.Resource {
 										ForceNew: true,
 										// Suppress the diff shown if the base_image name are equal when both compared in lower case.
 										DiffSuppressFunc: func(k, old, new string, d *schema.ResourceData) bool {
-											if old == "-- redacted --" {
-												return true
-											}
-											return false
+											return old == "-- redacted --"
 										},
 									},
 								},
@@ -129,9 +126,9 @@ func buildWebhookSubscriptionStruct(d *schema.ResourceData) *pagerduty.WebhookSu
 		Type:           d.Get("type").(string),
 		Active:         d.Get("active").(bool),
 		Description:    d.Get("description").(string),
-		DeliveryMethod: expandDeliveryMethod(d.Get("delivery_method").(interface{})),
+		DeliveryMethod: expandDeliveryMethod(d.Get("delivery_method")),
 		Events:         expandConfigList(d.Get("events").([]interface{})),
-		Filter:         expandFilter(d.Get("filter").(interface{})),
+		Filter:         expandFilter(d.Get("filter")),
 	}
 	return &webhook
 }
@@ -276,9 +273,7 @@ func expandDeliveryMethod(v interface{}) pagerduty.DeliveryMethod {
 func expandFilter(v interface{}) pagerduty.Filter {
 	filterMap := v.([]interface{})[0].(map[string]interface{})
 
-	var filter pagerduty.Filter
-
-	filter = pagerduty.Filter{
+	filter := pagerduty.Filter{
 		ID:   filterMap["id"].(string),
 		Type: filterMap["type"].(string),
 	}

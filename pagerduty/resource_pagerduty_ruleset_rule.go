@@ -375,10 +375,10 @@ func expandTimeFrame(v interface{}) *pagerduty.RuleTimeFrame {
 		tfm := tfi.(map[string]interface{})
 
 		if tfm["scheduled_weekly"] != nil {
-			tFrame.ScheduledWeekly = expandScheduledWeekly(tfm["scheduled_weekly"].(interface{}))
+			tFrame.ScheduledWeekly = expandScheduledWeekly(tfm["scheduled_weekly"])
 		}
 		if tfm["active_between"] != nil {
-			tFrame.ActiveBetween = expandActiveBetween(tfm["active_between"].(interface{}))
+			tFrame.ActiveBetween = expandActiveBetween(tfm["active_between"])
 		}
 	}
 
@@ -432,31 +432,31 @@ func expandActions(v interface{}) *pagerduty.RuleActions {
 		am := ai.(map[string]interface{})
 
 		if am["suppress"] != nil {
-			actions.Suppress = expandSuppress(am["suppress"].(interface{}))
+			actions.Suppress = expandSuppress(am["suppress"])
 		}
 		if am["extractions"] != nil {
-			actions.Extractions = expandExtractions(am["extractions"].(interface{}))
+			actions.Extractions = expandExtractions(am["extractions"])
 		}
 		if am["severity"] != nil {
-			actions.Severity = expandActionParameters(am["severity"].(interface{}))
+			actions.Severity = expandActionParameters(am["severity"])
 		}
 		if am["route"] != nil {
-			actions.Route = expandActionParameters(am["route"].(interface{}))
+			actions.Route = expandActionParameters(am["route"])
 		}
 		if am["priority"] != nil {
-			actions.Priority = expandActionParameters(am["priority"].(interface{}))
+			actions.Priority = expandActionParameters(am["priority"])
 		}
 		if am["event_action"] != nil {
-			actions.EventAction = expandActionParameters(am["event_action"].(interface{}))
+			actions.EventAction = expandActionParameters(am["event_action"])
 		}
 		if am["annotate"] != nil {
-			actions.Annotate = expandActionParameters(am["annotate"].(interface{}))
+			actions.Annotate = expandActionParameters(am["annotate"])
 		}
 		if am["event_actions"] != nil {
-			actions.Annotate = expandActionParameters(am["event_actions"].(interface{}))
+			actions.Annotate = expandActionParameters(am["event_actions"])
 		}
 		if am["suspend"] != nil {
-			actions.Suspend = expandActionIntParameters(am["suspend"].(interface{}))
+			actions.Suspend = expandActionIntParameters(am["suspend"])
 		}
 	}
 	return actions
@@ -558,7 +558,7 @@ func expandRuleVariables(v interface{}) []*pagerduty.RuleVariable {
 		ruleVar := &pagerduty.RuleVariable{
 			Name:       rer["name"].(string),
 			Type:       rer["type"].(string),
-			Parameters: expandVariableParameters(rer["parameters"].(interface{})),
+			Parameters: expandVariableParameters(rer["parameters"]),
 		}
 
 		ruleVariables = append(ruleVariables, ruleVar)
@@ -880,7 +880,7 @@ func performRulesetRuleUpdate(rulesetID string, id string, rule *pagerduty.Rules
 			}
 
 			return retry.RetryableError(err)
-		} else if rule.Position != nil && *updatedRule.Position != *rule.Position && rule.CatchAll != true {
+		} else if rule.Position != nil && *updatedRule.Position != *rule.Position && !rule.CatchAll {
 			log.Printf("[INFO] PagerDuty ruleset rule %s position %d needs to be %d", updatedRule.ID, *updatedRule.Position, *rule.Position)
 			return retry.RetryableError(fmt.Errorf("Error updating ruleset rule %s position %d needs to be %d", updatedRule.ID, *updatedRule.Position, *rule.Position))
 		}

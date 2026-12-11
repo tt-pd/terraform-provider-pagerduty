@@ -94,7 +94,9 @@ func getEventOrchestrationIntegrationById(ctx context.Context, d *schema.Resourc
 			return retry.RetryableError(err)
 		} else if integration != nil {
 			d.SetId(integration.ID)
-			setEventOrchestrationIntegrationProps(d, integration)
+			if err := setEventOrchestrationIntegrationProps(d, integration); err != nil {
+				return retry.NonRetryableError(err)
+			}
 		}
 		return nil
 	})
@@ -153,7 +155,9 @@ func getEventOrchestrationIntegrationByLabel(ctx context.Context, d *schema.Reso
 
 		found := matches[0]
 		d.SetId(found.ID)
-		setEventOrchestrationIntegrationProps(d, found)
+		if err := setEventOrchestrationIntegrationProps(d, found); err != nil {
+			return retry.NonRetryableError(err)
+		}
 
 		return nil
 	})

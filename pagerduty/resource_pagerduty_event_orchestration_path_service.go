@@ -288,7 +288,9 @@ func resourcePagerDutyEventOrchestrationPathServiceRead(ctx context.Context, d *
 	}
 
 	if path != nil {
-		setEventOrchestrationPathServiceProps(d, path)
+		if err := setEventOrchestrationPathServiceProps(d, path); err != nil {
+			return diag.FromErr(err)
+		}
 	}
 
 	return nil
@@ -344,7 +346,9 @@ func resourcePagerDutyEventOrchestrationPathServiceUpdate(ctx context.Context, d
 		return diag.FromErr(retryErr)
 	}
 
-	setEventOrchestrationPathServiceProps(d, servicePath)
+	if err := setEventOrchestrationPathServiceProps(d, servicePath); err != nil {
+		return diag.FromErr(err)
+	}
 
 	if needToUpdateServiceActiveStatus(d) {
 		enableEOForService := d.Get("enable_event_orchestration_for_service").(bool)
@@ -472,7 +476,7 @@ func expandServicePathSets(v interface{}) []*pagerduty.EventOrchestrationPathSet
 
 		orchPathSet := &pagerduty.EventOrchestrationPathSet{
 			ID:    s["id"].(string),
-			Rules: expandServicePathRules(s["rule"].(interface{})),
+			Rules: expandServicePathRules(s["rule"]),
 		}
 
 		sets = append(sets, orchPathSet)

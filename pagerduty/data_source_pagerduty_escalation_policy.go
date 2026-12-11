@@ -34,7 +34,7 @@ func dataSourcePagerDutyEscalationPolicyRead(d *schema.ResourceData, meta interf
 	log.Printf("[INFO] Reading PagerDuty escalation policy")
 
 	searchName := d.Get("name").(string)
-	var offset int = 0
+	offset := 0
 	var found *pagerduty.EscalationPolicy
 	more := true
 

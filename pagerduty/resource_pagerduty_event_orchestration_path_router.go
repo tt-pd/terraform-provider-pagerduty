@@ -197,7 +197,7 @@ func checkDynamicRoutingRule(context context.Context, diff *schema.ResourceDiff,
 	}
 	// 2. The Dynamic Routing action can only be used in the first rule of the first set:
 	if len(draIdxs) > 0 && draIdxs[0] != 0 {
-		errorMsgs = append(errorMsgs, fmt.Sprintf("The Dynamic Routing rule must be the first rule in a Router"))
+		errorMsgs = append(errorMsgs, "The Dynamic Routing rule must be the first rule in a Router")
 	}
 	// 3. If the Dynamic Routing rule is the first rule of the first set,
 	// validate its configuration. It cannot have any conditions or the `route_to` action:
@@ -209,10 +209,10 @@ func checkDynamicRoutingRule(context context.Context, diff *schema.ResourceDiff,
 		routeToValueKnown := diff.NewValueKnown("set.0.rule.0.actions.0.route_to")
 		routeTo := diff.Get("set.0.rule.0.actions.0.route_to").(string)
 		if condNum > 0 {
-			errorMsgs = append(errorMsgs, fmt.Sprintf("Dynamic Routing rules cannot have conditions"))
+			errorMsgs = append(errorMsgs, "Dynamic Routing rules cannot have conditions")
 		}
 		if !routeToValueKnown || routeToValueKnown && routeTo != "" {
-			errorMsgs = append(errorMsgs, fmt.Sprintf("Dynamic Routing rules cannot have the `route_to` action"))
+			errorMsgs = append(errorMsgs, "Dynamic Routing rules cannot have the `route_to` action")
 		}
 	}
 

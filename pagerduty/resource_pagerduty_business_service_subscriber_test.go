@@ -124,7 +124,7 @@ func testAccCheckPagerDutyBusinessServiceSubscriberExists(n string) resource.Tes
 			return err
 		}
 		// find tag the test created
-		var isFound bool = false
+		var isFound = false
 		for _, subscriber := range response.BusinessServiceSubscribers {
 			if subscriber.ID == subscriberId && subscriber.Type == subscriberType {
 				isFound = true
